@@ -1,0 +1,21 @@
+[Unit]
+Description=Proxy Gateway Service
+After=network.target
+
+[Service]
+Type=simple
+User=proxy-gateway
+Group=proxy-gateway
+WorkingDirectory=/opt/proxy-gateway
+Environment="PROXY_GATEWAY_CONFIG=/etc/proxy-gateway/config.yaml"
+ExecStart=/opt/proxy-gateway/bin/proxy-gateway
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxy Gateway - 管理面板</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边导航栏 -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Proxy Gateway</h1>
+                <span class="version">v0.1.0</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <span class="icon">&#9632;</span>
+                    <span>仪表板</span>
+                </li>
+                <li class="nav-item" data-page="nodes">
+                    <span class="icon">&#9654;</span>
+                    <span>节点管理</span>
+                </li>
+                <li class="nav-item" data-page="traffic">
+                    <span class="icon">&#9733;</span>
+                    <span>流量统计</span>
+                </li>
+                <li class="nav-item" data-page="connections">
+                    <span class="icon">&#9679;</span>
+                    <span>连接管理</span>
+                </li>
+                <li class="nav-item" data-page="config">
+                    <span class="icon">&#9881;</span>
+                    <span>配置管理</span>
+                </li>
+                <li class="nav-item" data-page="logs">
+                    <span class="icon">&#9998;</span>
+                    <span>日志查看</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <span id="connection-status" class="status-indicator offline">离线</span>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 仪表板页面 -->
+            <div id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h2>仪表板</h2>
+                    <button class="btn btn-primary" id="refresh-dashboard">刷新</button>
+                </div>
+
+                <!-- 服务状态卡片 -->
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-header">服务状态</div>
+                        <div class="card-body">
+                            <div class="status-badge" id="service-status">
+                                <span class="status-icon"></span>
+                                <span class="status-text">检测中...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">活跃连接</div>
+                        <div class="card-body">
+                            <div class="metric" id="active-connections">-</div>
+                            <div class="metric-sub">/ <span id="max-connections">-</span></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">订阅节点</div>
+                        <div class="card-body">
+                            <div class="metric" id="node-count">-</div>
+                            <div class="metric-sub">个可用节点</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">总流量</div>
+                        <div class="card-body">
+                            <div class="metric" id="total-traffic">-</div>
+                            <div class="metric-sub">累计传输</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订阅信息 -->
+                <div class="section">
+                    <h3>订阅信息</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>订阅地址</label>
+                            <span id="sub-url">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>最后更新</label>
+                            <span id="sub-last-update">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>自动更新</label>
+                            <span id="sub-auto-update">-</span>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="update-subscription">更新订阅</button>
+                    </div>
+                </div>
+
+                <!-- 快速操作 -->
+                <div class="section">
+                    <h3>快速操作</h3>
+                    <div class="action-grid">
+                        <button class="action-card" id="quick-test-nodes">
+                            <span class="action-icon">&#9203;</span>
+                            <span>测试节点延迟</span>
+                        </button>
+                        <button class="action-card" id="quick-view-connections">
+                            <span class="action-icon">&#9744;</span>
+                            <span>查看活跃连接</span>
+                        </button>
+                        <button class="action-card" id="quick-export-logs">
+                            <span class="action-icon">&#8681;</span>
+                            <span>导出日志</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 节点管理页面 -->
+            <div id="page-nodes" class="page">
+                <div class="page-header">
+                    <h2>节点管理</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="test-all-nodes">测试所有节点</button>
+                        <button class="btn btn-secondary" id="refresh-nodes">刷新</button>
+                    </div>
+                </div>
+
+                <!-- 当前节点选择模式 -->
+                <div class="section">
+                    <h3>选择模式</h3>
+                    <div class="mode-selector">
+                        <label class="radio-label">
+                            <input type="radio" name="node-mode" value="auto" checked>
+                            <span>自动选择（延迟最低）</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="node-mode" value="manual">
+                            <span>手动选择</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 节点列表 -->
+                <div class="section">
+                    <h3>节点列表</h3>
+                    <div class="table-container">
+                        <table class="data-table" id="nodes-table">
+                            <thead>
+                                <tr>
+                                    <th>节点名称</th>
+                                    <th>类型</th>
+                                    <th>服务器</th>
+                                    <th>端口</th>
+                                    <th>延迟</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nodes-list">
+                                <tr>
+                                    <td colspan="7" class="loading">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 流量统计页面 -->
+            <div id="page-traffic" class="page">
+                <div class="page-header">
+                    <h2>流量统计</h2>
+                    <div class="header-actions">
+                        <select id="traffic-period" class="form-select">
+                            <option value="24h">最近24小时</option>
+                            <option value="7d">最近7天</option>
+                            <option value="30d">最近30天</option>
+                        </select>
+                        <button class="btn btn-secondary" id="refresh-traffic">刷新</button>
+                    </div>
+                </div>
+
+                <!-- 流量概览 -->
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-header">总发送</div>
+                        <div class="card-body">
+                            <div class="metric" id="traffic-sent">-</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">总接收</div>
+                        <div class="card-body">
+                            <div class="metric" id="traffic-received">-</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">活跃客户端</div>
+                        <div class="card-body">
+                            <div class="metric" id="active-clients">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 流量图表 -->
+                <div class="section">
+                    <h3>流量趋势</h3>
+                    <div class="chart-container">
+                        <canvas id="traffic-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 客户端排行 -->
+                <div class="section">
+                    <h3>客户端流量排行</h3>
+                    <div class="table-container">
+                        <table class="data-table" id="clients-table">
+                            <thead>
+                                <tr>
+                                    <th>客户端IP</th>
+                                    <th>发送</th>
+                                    <th>接收</th>
+                                    <th>总计</th>
+                                    <th>连接数</th>
+                                    <th>最后活动</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-list">
+                                <tr>
+                                    <td colspan="6" class="loading">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 连接管理页面 -->
+            <div id="page-connections" class="page">
+                <div class="page-header">
+                    <h2>连接管理</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" id="refresh-connections">刷新</button>
+                        <button class="btn btn-danger" id="close-all-connections">关闭所有连接</button>
+                    </div>
+                </div>
+
+                <!-- 连接统计 -->
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-header">活跃连接</div>
+                        <div class="card-body">
+                            <div class="metric" id="conn-active">-</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">可用槽位</div>
+                        <div class="card-body">
+                            <div class="metric" id="conn-available">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 连接列表 -->
+                <div class="section">
+                    <h3>当前连接</h3>
+                    <div class="table-container">
+                        <table class="data-table" id="connections-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>客户端</th>
+                                    <th>目标地址</th>
+                                    <th>节点</th>
+                                    <th>状态</th>
+                                    <th>持续时间</th>
+                                    <th>流量</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="connections-list">
+                                <tr>
+                                    <td colspan="8" class="loading">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 配置管理页面 -->
+            <div id="page-config" class="page">
+                <div class="page-header">
+                    <h2>配置管理</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="save-config">保存配置</button>
+                        <button class="btn btn-secondary" id="reset-config">重置</button>
+                    </div>
+                </div>
+
+                <!-- 配置编辑器 -->
+                <div class="section">
+                    <h3>配置文件</h3>
+                    <div class="config-editor">
+                        <div class="config-tabs">
+                            <button class="tab-btn active" data-tab="server">服务器</button>
+                            <button class="tab-btn" data-tab="subscription">订阅</button>
+                            <button class="tab-btn" data-tab="proxy">代理</button>
+                            <button class="tab-btn" data-tab="access">访问控制</button>
+                            <button class="tab-btn" data-tab="routing">路由</button>
+                            <button class="tab-btn" data-tab="monitoring">监控</button>
+                        </div>
+                        <div class="config-content">
+                            <!-- 服务器配置 -->
+                            <div id="config-server" class="config-panel active">
+                                <div class="form-group">
+                                    <label>SOCKS5 端口</label>
+                                    <input type="number" id="cfg-socks5-port" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>HTTP 端口</label>
+                                    <input type="number" id="cfg-http-port" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>API 端口</label>
+                                    <input type="number" id="cfg-api-port" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>绑定地址</label>
+                                    <input type="text" id="cfg-bind-address" class="form-input">
+                                </div>
+                            </div>
+                            <!-- 订阅配置 -->
+                            <div id="config-subscription" class="config-panel">
+                                <div class="form-group">
+                                    <label>订阅地址</label>
+                                    <input type="text" id="cfg-sub-url" class="form-input" placeholder="https://...">
+                                </div>
+                                <div class="form-group">
+                                    <label>更新间隔（小时）</label>
+                                    <input type="number" id="cfg-sub-interval" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>自动更新</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="cfg-sub-auto">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <!-- 代理配置 -->
+                            <div id="config-proxy" class="config-panel">
+                                <div class="form-group">
+                                    <label>选择模式</label>
+                                    <select id="cfg-proxy-mode" class="form-select">
+                                        <option value="auto">自动</option>
+                                        <option value="manual">手动</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>最大连接数</label>
+                                    <input type="number" id="cfg-max-conn" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>连接超时（秒）</label>
+                                    <input type="number" id="cfg-conn-timeout" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>空闲超时（秒）</label>
+                                    <input type="number" id="cfg-idle-timeout" class="form-input">
+                                </div>
+                            </div>
+                            <!-- 访问控制配置 -->
+                            <div id="config-access" class="config-panel">
+                                <div class="form-group">
+                                    <label>启用访问控制</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="cfg-access-enabled">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label>IP白名单（每行一个）</label>
+                                    <textarea id="cfg-whitelist" class="form-textarea" rows="4" placeholder="192.168.1.10&#10;192.168.1.20"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>IP黑名单（每行一个）</label>
+                                    <textarea id="cfg-blacklist" class="form-textarea" rows="4"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>启用认证</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="cfg-auth-enabled">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label>用户名</label>
+                                    <input type="text" id="cfg-auth-username" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>密码</label>
+                                    <input type="password" id="cfg-auth-password" class="form-input">
+                                </div>
+                            </div>
+                            <!-- 路由配置 -->
+                            <div id="config-routing" class="config-panel">
+                                <div class="form-group">
+                                    <label>代理DNS</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="cfg-proxy-dns">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label>远程DNS服务器</label>
+                                    <input type="text" id="cfg-remote-dns" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>国内DNS服务器</label>
+                                    <input type="text" id="cfg-domestic-dns" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label>DNS缓存TTL（秒）</label>
+                                    <input type="number" id="cfg-dns-ttl" class="form-input">
+                                </div>
+                            </div>
+                            <!-- 监控配置 -->
+                            <div id="config-monitoring" class="config-panel">
+                                <div class="form-group">
+                                    <label>启用监控</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="cfg-monitoring-enabled">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label>日志级别</label>
+                                    <select id="cfg-log-level" class="form-select">
+                                        <option value="DEBUG">DEBUG</option>
+                                        <option value="INFO">INFO</option>
+                                        <option value="WARN">WARN</option>
+                                        <option value="ERROR">ERROR</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>启用流量统计</label>
+                                    <label class="switch">
+                                        <input type="checkbox" id="cfg-traffic-stats">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日志查看页面 -->
+            <div id="page-logs" class="page">
+                <div class="page-header">
+                    <h2>日志查看</h2>
+                    <div class="header-actions">
+                        <select id="log-level-filter" class="form-select">
+                            <option value="all">全部级别</option>
+                            <option value="DEBUG">DEBUG</option>
+                            <option value="INFO">INFO</option>
+                            <option value="WARN">WARN</option>
+                            <option value="ERROR">ERROR</option>
+                        </select>
+                        <button class="btn btn-secondary" id="refresh-logs">刷新</button>
+                    </div>
+                </div>
+
+                <!-- 告警历史 -->
+                <div class="section">
+                    <h3>最近告警</h3>
+                    <div class="alerts-list" id="alerts-list">
+                        <div class="loading">加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>登录</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="login-api-key" class="form-input" placeholder="输入API Key">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember-key">
+                        <span>记住密钥</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="login-submit">登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast通知 -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

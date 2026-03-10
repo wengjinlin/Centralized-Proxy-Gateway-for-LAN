@@ -1,0 +1,142 @@
+# Routing Rules Configuration
+# Define which domains/IPs should be direct or go through proxy
+
+# Direct connect domains (domestic - China)
+direct_domains:
+  # Search engines
+  - "baidu.com"
+  - "*.baidu.com"
+  - "bing.com"
+
+  # E-commerce
+  - "taobao.com"
+  - "*.taobao.com"
+  - "tmall.com"
+  - "*.tmall.com"
+  - "jd.com"
+  - "*.jd.com"
+
+  # Video/Music
+  - "bilibili.com"
+  - "*.bilibili.com"
+  - "iqiyi.com"
+  - "*.iqiyi.com"
+  - "youku.com"
+  - "*.youku.com"
+  - "163.com"
+  - "*.163.com"
+  - "qq.com"
+  - "*.qq.com"
+
+  # Social
+  - "weibo.com"
+  - "*.weibo.com"
+  - "zhihu.com"
+  - "*.zhihu.com"
+
+  # Tech
+  - "csdn.net"
+  - "*.csdn.net"
+  - "juejin.cn"
+  - "*.juejin.cn"
+  - "cnblogs.com"
+  - "*.cnblogs.com"
+
+  # Government
+  - "*.gov.cn"
+
+  # Education
+  - "*.edu.cn"
+
+  # CDN & Infrastructure
+  - "alicdn.com"
+  - "*.alicdn.com"
+  - "qqmail.com"
+  - "*.qqmail.com"
+  - "aliyun.com"
+  - "*.aliyun.com"
+
+# Proxy domains (GFW blocked)
+proxy_domains:
+  # Search
+  - "google.com"
+  - "*.google.com"
+  - "googleapis.com"
+  - "*.googleapis.com"
+
+  # Social
+  - "facebook.com"
+  - "*.facebook.com"
+  - "twitter.com"
+  - "*.twitter.com"
+  - "instagram.com"
+  - "*.instagram.com"
+  - "youtube.com"
+  - "*.youtube.com"
+
+  # Dev
+  - "github.com"
+  - "*.github.com"
+  - "githubusercontent.com"
+  - "*.githubusercontent.com"
+  - "stackoverflow.com"
+  - "*.stackoverflow.com"
+
+  # AI
+  - "openai.com"
+  - "*.openai.com"
+  - "anthropic.com"
+  - "*.anthropic.com"
+  - "claude.ai"
+
+  # Media
+  - "netflix.com"
+  - "*.netflix.com"
+  - "spotify.com"
+  - "*.spotify.com"
+
+# Direct connect IP ranges (China)
+direct_ips:
+  # China Telecom
+  - "1.0.1.0/24"
+  - "1.0.2.0/23"
+  - "1.0.8.0/21"
+  - "1.0.32.0/19"
+
+  # China Unicom
+  - "1.4.0.0/14"
+  - "1.8.0.0/16"
+  - "1.10.0.0/15"
+
+  # China Mobile
+  - "1.48.0.0/14"
+  - "1.56.0.0/13"
+
+  # CERNET (Education)
+  - "1.116.0.0/14"
+
+  # Private networks
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+  - "127.0.0.0/8"
+
+# Custom rules with regex/wildcard
+custom_rules:
+  # Force proxy for certain patterns
+  - pattern: "\\.google\\..*"
+    type: "domain_regex"
+    action: "proxy"
+
+  - pattern: "\\.ytimg\\.com"
+    type: "domain_suffix"
+    action: "proxy"
+
+  - pattern: "\\.ggpht\\.com"
+    type: "domain_suffix"
+    action: "proxy"
+
+  # Direct for CDN
+  - pattern: "\\.cdn\\.baidu\\.com"
+    type: "domain_suffix"
+    action: "direct"
